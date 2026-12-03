@@ -5,6 +5,7 @@
 #include <terminal_ctrl.hpp>
 
 int main() {
+
     // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement
     // Ce mode raw est automatiquement désactivé à la fin du programme
     terminal_ctrl::RawModeGuard raw_mode {};
@@ -38,4 +39,5 @@ int main() {
     // Restaure le curseur et efface l'écran avant de quitter
     terminal_ctrl::set_cursor_visibility(true);
     terminal_ctrl::clear_screen();
+
 }
