@@ -4,8 +4,8 @@
 #pragma once // garantit que le contenu du fichier sera inclus une seule fois dans la compilation 
 
 struct Position{
-    int x;
-    int y;
+    int x {};
+    int y {};
 };
 
 bool operator==(Position const& a, Position const& b); //declaration de la fonction

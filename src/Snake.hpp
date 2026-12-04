@@ -1,0 +1,18 @@
+#pragma once
+#include "Position.hpp"
+#include <vector>
+
+enum class Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+};
+
+struct Snake{
+    std::vector<Position> body {};
+    Direction direction {};
+    int score {};
+};
+
+Snake createSnake(int size, Position head, Direction direction);
