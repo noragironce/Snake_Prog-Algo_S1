@@ -15,4 +15,8 @@ struct Snake{
     int score {};
 };
 
-Snake createSnake(int size, Position head, Direction direction);
+Snake createSnake(int size, Position const& head, Direction direction);
+
+Position nextPosition(Position current, Direction direction);
+
+void moveSnake(Snake& snake);

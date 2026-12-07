@@ -4,6 +4,7 @@
 
 #include <terminal_ctrl.hpp>
 
+
 int main() {
 
     // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement

@@ -6,4 +6,4 @@ struct Board{
     int height {};
 };
 
-bool isWall(Board const& plateau, Position const& pos);
+bool isWall(Board const& board, Position const& pos);
