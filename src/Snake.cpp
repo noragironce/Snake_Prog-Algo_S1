@@ -48,3 +48,36 @@ void moveSnake(Snake& snake){ //on modifie loriginal
     snake.body.pop_back();
 
 }
+
+Direction opposite(Direction current){
+   
+    if(current == Direction::Right){
+        return Direction::Left;
+    }else if(current == Direction::Left){
+        return Direction::Right;
+    }else if(current == Direction::Down){
+        return Direction::Up;
+    }else{
+        return Direction::Down;
+    }
+
+}
+
+void changeDirection(Snake& snake, Direction newDirection){
+    
+    if(newDirection != opposite(snake.direction)){
+        snake.direction = newDirection;
+    }
+
+}
+
+bool snakeBitesItself(Snake const& snake){
+
+    for(int i = 1; i < snake.body.size(); i++){
+        if(snake.body[0] == snake.body[i]){
+            return true;
+        }
+    }
+    return false;
+    
+}
