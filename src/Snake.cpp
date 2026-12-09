@@ -1,4 +1,5 @@
 #include "Snake.hpp"
+#include "random.hpp" //fourni pour le workshop de Jules Fouchy, pour le random_int
 
 
 Snake createSnake(int size, Position const& head, Direction direction){
@@ -37,15 +38,18 @@ Position nextPosition(Position current, Direction direction){
     }else if(direction == Direction::Right){
         current.x = current.x + 1;
     }
-
     return current;
+
 }
 
-void moveSnake(Snake& snake){ //on modifie loriginal
+void moveSnake(Snake& snake, bool grow){ //on modifie loriginal
     
     Position newHead = nextPosition(snake.body[0],snake.direction);
     snake.body.insert(snake.body.begin(), newHead); //pas dans le cours (cppreference)ajoute la tete au debut du tableau (vector)
-    snake.body.pop_back();
+
+    if(!grow){
+        snake.body.pop_back();
+    }
 
 }
 
@@ -80,5 +84,27 @@ bool snakeBitesItself(Snake const& snake){
     }
     return false;
     
+}
+
+bool isOnSnake(Snake const& snake, Position const& position){
+    
+    for(int segmentIndex = 0; segmentIndex < snake.body.size(); segmentIndex++){
+        if(snake.body[segmentIndex] == position){
+            return true;
+        }
+    }
+    return false;
+
+}
+
+Position spawnFood(Board const& board, Snake const& snake){
+   
+    Position food {random_int(1, board.width - 1), random_int(1, board.height - 1)};
+
+    while (isOnSnake(snake, food)) {
+        food = {random_int(1, board.width - 1), random_int(1, board.height - 1)};
+    }
+    return food;
+
 }
 

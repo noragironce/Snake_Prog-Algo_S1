@@ -1,6 +1,7 @@
 #pragma once
 #include "Position.hpp"
 #include <vector>
+#include "Board.hpp"
 
 enum class Direction {
     Up,
@@ -19,10 +20,14 @@ Snake createSnake(int size, Position const& head, Direction direction);
 
 Position nextPosition(Position current, Direction direction);
 
-void moveSnake(Snake& snake);
+void moveSnake(Snake& snake, bool grow);
 
 Direction opposite(Direction current);
 
 void changeDirection(Snake& snake, Direction newDirection);
 
 bool snakeBitesItself(Snake const& snake);
+
+bool isOnSnake(Snake const& snake, Position const& position);
+
+Position spawnFood(Board const& board, Snake const& snake);
