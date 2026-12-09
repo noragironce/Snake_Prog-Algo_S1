@@ -3,27 +3,27 @@
 
 Snake createSnake(int size, Position const& head, Direction direction){
     
-    Snake snake1 {};
-    snake1.direction = direction;
-    snake1.score = 0;
+    Snake snake {};
+    snake.direction = direction;
+    snake.score = 0;
     
-    for (int i = 0; i < size; i++){
+    for (int segmentIndex = 0; segmentIndex < size; segmentIndex++){
         
         Position segment {};
 
         if(direction == Direction::Up){
-            segment = {head.x, head.y + i};
+            segment = {head.x, head.y + segmentIndex};
         }else if(direction == Direction::Down){
-            segment = {head.x, head.y - i};
+            segment = {head.x, head.y - segmentIndex};
         }else if(direction == Direction::Left){
-            segment = {head.x + i, head.y};
+            segment = {head.x + segmentIndex, head.y};
         }else if(direction == Direction::Right){
-            segment = {head.x - i, head.y};
+            segment = {head.x - segmentIndex, head.y};
         }
 
-        snake1.body.push_back(segment); //om ajoute la position dun des morceau du corps a la fin du corps 
+        snake.body.push_back(segment); //om ajoute la position dun des morceau du corps a la fin du corps 
     }
-    return snake1;
+    return snake;
 }
 
 Position nextPosition(Position current, Direction direction){
@@ -73,11 +73,12 @@ void changeDirection(Snake& snake, Direction newDirection){
 
 bool snakeBitesItself(Snake const& snake){
 
-    for(int i = 1; i < snake.body.size(); i++){
-        if(snake.body[0] == snake.body[i]){
+    for(int segmentIndex = 1; segmentIndex < snake.body.size(); segmentIndex++){
+        if(snake.body[0] == snake.body[segmentIndex]){
             return true;
         }
     }
     return false;
     
 }
+

@@ -4,8 +4,51 @@
 
 #include <terminal_ctrl.hpp>
 
+#include "Position.hpp"
+#include "Snake.hpp"
+#include "Board.hpp"
+
+void draw(Board const& board, Snake const& snake, Position const& food){
+
+    for (int y = 0; y < board.height; y++){
+        for(int x = 0; x < board.width; x++){
+            Position position{x,y};
+
+            bool onBody = false;
+            for(int segmentIndex = 1; segmentIndex < snake.body.size(); segmentIndex++){
+                if(snake.body[segmentIndex] == position){
+                    onBody = true;
+                }
+            }
+
+            if(isWall(board,position)){
+                std::cout<<"#";
+            }else if(snake.body[0] == position){
+                std::cout<<"O";
+            }else if(food == position){
+                std::cout<<".";
+            }else if(onBody){
+                std::cout<<"o";
+            }else{
+                std::cout<<" ";
+            }
+        }
+        std::cout<<std::endl;
+    }
+}
+
+
+
 
 int main() {
+
+    Board board{15,12};
+    Snake snake = createSnake(5, {6, 6}, Direction::Right);
+    Position food{5,9};
+
+    draw(board,snake,food);
+
+    return 0;
 
     // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement
     // Ce mode raw est automatiquement désactivé à la fin du programme
