@@ -30,11 +30,11 @@ void draw(Board const& board, Snake const& snake, Position const& food){
     }
 }
 
+    
 
 
 
 int main() {
-
     Board board{15,12};
     Snake snake = createSnake(5, {6, 6}, Direction::Right);
     Position food = spawnFood(board, snake);
@@ -48,12 +48,16 @@ int main() {
     // Cache le curseur pour éviter les clignotements pendant le redessin.
     terminal_ctrl::set_cursor_visibility(false);
 
+    //se place au bon endroit pour afficher le plateau
+    terminal_ctrl::clear_screen();
+    terminal_ctrl::set_cursor_position(1, 1);
+
+    draw(board,snake,food);
+ 
     bool running {true};
 
+
     while (running) {
-        // Efface l'écran et replace le curseur en haut à gauche
-        terminal_ctrl::clear_screen();
-        terminal_ctrl::set_cursor_position(1, 1);
         
         // Vide toutes les touches en attente sans bloquer la boucle de jeu
         while (std::optional<terminal_ctrl::KeyCode> const key { terminal_ctrl::get_key_non_blocking() }) {
@@ -69,22 +73,42 @@ int main() {
                 changeDirection(snake, Direction::Right);
             }
         }
+
+        Position oldHead {snake.body[0]};
+        Position oldTail {snake.body.back()};
         
         bool eats {false};
+
         if (nextPosition(snake.body[0], snake.direction) == food){
             eats = true;
         }
 
         moveSnake(snake, eats); 
 
+        if(!eats){
+            
+            terminal_ctrl::set_cursor_position(oldTail.x + 1, oldTail.y + 1); //redessine 
+            std::cout << " ";
+        
+        }
+
+        terminal_ctrl::set_cursor_position(oldHead.x + 1, oldHead.y + 1);
+        std::cout << "o";
+
+        terminal_ctrl::set_cursor_position(snake.body[0].x + 1, snake.body[0].y + 1);
+        std::cout << "O";
+        
+
         if(eats){
             snake.score++;
             food = spawnFood(board, snake);
+            terminal_ctrl::set_cursor_position(food.x + 1, food.y + 1);
+            std::cout << ".";
         }
 
-        draw(board,snake,food);
+        std::cout << std::flush; //plus de clignotement dans le terminal MacOs
 
-        // Simule une frame avec une pause: ajustez la durée pour changer la vitesse du jeu
+        // // Simule une frame avec une pause: ajustez la durée pour changer la vitesse du jeu
         std::this_thread::sleep_for(std::chrono::milliseconds(150));
     }
 
