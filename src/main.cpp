@@ -85,6 +85,11 @@ int main() {
 
         moveSnake(snake, eats); 
 
+        if(isWall(board,snake.body[0]) || snakeBitesItself(snake)){ //verif puis dessine
+            running = false;
+            break;
+        }
+
         if(!eats){
             
             terminal_ctrl::set_cursor_position(oldTail.x + 1, oldTail.y + 1); //redessine 
@@ -117,5 +122,9 @@ int main() {
     terminal_ctrl::set_cursor_visibility(true);
     terminal_ctrl::clear_screen();
 
+    std::cout<<"Game over ! Score: "<<snake.score<<std::endl;
+    std::cout<<"Appuyez sur une touche pour quitter"<<std::endl;
+
+    terminal_ctrl::get_key_blocking();
 }
 
