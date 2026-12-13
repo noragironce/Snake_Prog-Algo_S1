@@ -8,6 +8,12 @@
 #include "Snake.hpp"
 #include "Board.hpp"
 
+enum class Controls { 
+    Arrows,
+    ZQSD, //azerty
+    WASD, //qwerty
+};
+
 void draw(Board const& board, Snake const& snake, Position const& food){
 
     for (int y = 0; y < board.height; y++){
@@ -35,7 +41,7 @@ Board chooseBoard(){
     std::cout<<"Choisissez la taille du plateau :"<<std::endl;
     std::cout<<"1 : petit (15x15)"<< std::endl;
     std::cout<<"2 : moyen (20x20)"<< std::endl;
-    std::cout<<"3 : grand (30x30)"<< std::endl;
+    std::cout<<"3 : grand (30x20)"<< std::endl;
 
     int choice {};
     
@@ -60,6 +66,34 @@ Board chooseBoard(){
     
 }
 
+Controls chooseControls(){
+    std::cout<<"Choisissez les touches :"<<std::endl;
+    std::cout<<"1 : flèches"<< std::endl;
+    std::cout<<"2 : ZQSD (azerty)"<< std::endl;
+    std::cout<<"3 : WASD (qwerty)"<< std::endl;
+
+    int choice {};
+    
+    std::cin>>choice;
+
+    while(std::cin.fail() || 3 < choice || choice < 1) {
+        
+        std::cin.clear();
+        std::cin.ignore(255,'\n');
+        std::cout<<"Choix invalide. Entrez 1, 2 ou 3 :"<<std::endl;
+        std::cin>>choice;
+
+    }
+    
+    if (choice == 1) {
+        return Controls::Arrows;
+    } else if (choice == 2) {
+        return Controls::ZQSD;
+    } else {
+        return Controls::WASD;
+    }
+
+}
     
 
 
@@ -68,12 +102,29 @@ int main() {
     Board board = chooseBoard();
     Snake snake = createSnake(3, {board.width/2, board.height/2}, Direction::Right);
     Position food = spawnFood(board, snake);
+    Controls controls = chooseControls();
 
 
     // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement
     // Ce mode raw est automatiquement désactivé à la fin du programme
     terminal_ctrl::RawModeGuard raw_mode {};
     terminal_ctrl::save_default_attributes();
+
+    unsigned int terminalWidth {};
+    unsigned int terminalHeight {};
+    terminal_ctrl::get_terminal_size(terminalWidth, terminalHeight);
+
+    while (terminalHeight < board.height + 1 || terminalWidth < board.width) { //si le terminal est trop petit
+        
+        terminal_ctrl::clear_screen();
+        terminal_ctrl::set_cursor_position(1, 1);
+        std::cout << "Terminal trop petit pour ce plateau." << std::endl;
+        std::cout << "Agrandissez la fenêtre puis appuyez sur une touche." << std::endl;
+
+        terminal_ctrl::get_key_blocking();                                
+        terminal_ctrl::get_terminal_size(terminalWidth, terminalHeight);  
+    }
+
 
     // Cache le curseur pour éviter les clignotements pendant le redessin.
     terminal_ctrl::set_cursor_visibility(false);
@@ -94,15 +145,37 @@ int main() {
         while (std::optional<terminal_ctrl::KeyCode> const key { terminal_ctrl::get_key_non_blocking() }) {
             if (*key == terminal_ctrl::KeyCode::KEY_ESCAPE) {
                 running = false;
-            }else if (*key == terminal_ctrl::KeyCode::KEY_UP){
-                changeDirection(snake, Direction::Up);
-            }else if (*key == terminal_ctrl::KeyCode::KEY_DOWN){
-                changeDirection(snake, Direction::Down);
-            }else if (*key == terminal_ctrl::KeyCode::KEY_LEFT){
-                changeDirection(snake, Direction::Left);
-            }else if (*key == terminal_ctrl::KeyCode::KEY_RIGHT){
-                changeDirection(snake, Direction::Right);
-            }
+            }else if (controls == Controls::Arrows){
+                if (*key == terminal_ctrl::KeyCode::KEY_UP){
+                    changeDirection(snake, Direction::Up);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_DOWN){
+                    changeDirection(snake, Direction::Down);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_LEFT){
+                    changeDirection(snake, Direction::Left);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_RIGHT){
+                    changeDirection(snake, Direction::Right);
+                }
+            }else if (controls == Controls::ZQSD) {
+                if (*key == terminal_ctrl::KeyCode::KEY_z || *key == terminal_ctrl::KeyCode::KEY_Z){
+                    changeDirection(snake, Direction::Up);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_s || *key == terminal_ctrl::KeyCode::KEY_S){
+                    changeDirection(snake, Direction::Down);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_q || *key == terminal_ctrl::KeyCode::KEY_Q){
+                    changeDirection(snake, Direction::Left);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_d || *key == terminal_ctrl::KeyCode::KEY_D){
+                    changeDirection(snake, Direction::Right);
+                }
+            }else if (controls == Controls::WASD) {
+                if (*key == terminal_ctrl::KeyCode::KEY_w || *key == terminal_ctrl::KeyCode::KEY_W){
+                    changeDirection(snake, Direction::Up);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_s || *key == terminal_ctrl::KeyCode::KEY_S){
+                    changeDirection(snake, Direction::Down);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_a || *key == terminal_ctrl::KeyCode::KEY_A){
+                    changeDirection(snake, Direction::Left);
+                }else if (*key == terminal_ctrl::KeyCode::KEY_d || *key == terminal_ctrl::KeyCode::KEY_D){
+                    changeDirection(snake, Direction::Right);  
+                }   
+            }   
         }
 
         Position oldHead {snake.body[0]};
@@ -159,12 +232,11 @@ int main() {
     terminal_ctrl::clear_screen();
 
     if(won == true){
-        std::cout<<"Bravo, vous avez gagné ! Score :"<<snake.score<<std::endl;
+        std::cout<<"Bravo, vous avez gagné ! Score : "<<snake.score<<std::endl;
     }else{
-        std::cout<<"Game over ! Score: "<<snake.score<<std::endl;
-        std::cout<<"Appuyez sur une touche pour quitter"<<std::endl;
+        std::cout<<"Game over ! Score : "<<snake.score<<std::endl;
     }
-    
-    terminal_ctrl::get_key_blocking();
+    std::cout<<"Appuyez sur une touche pour quitter"<<std::endl;
+    terminal_ctrl::get_key_blocking(); //met le programme en pause jusqua qu'une touche soit appuyee
 }
 
