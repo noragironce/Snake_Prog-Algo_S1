@@ -30,13 +30,43 @@ void draw(Board const& board, Snake const& snake, Position const& food){
     }
 }
 
+Board chooseBoard(){
+    
+    std::cout<<"Choisissez la taille du plateau :"<<std::endl;
+    std::cout<<"1 : petit (15x15)"<< std::endl;
+    std::cout<<"2 : moyen (20x20)"<< std::endl;
+    std::cout<<"3 : grand (30x30)"<< std::endl;
+
+    int choice {};
+    
+    std::cin>>choice;
+
+    while(std::cin.fail() || 3 < choice || choice < 1) {
+        
+        std::cin.clear();
+        std::cin.ignore(255,'\n');
+        std::cout<<"Choix invalide. Entrez 1, 2 ou 3 :"<<std::endl;
+        std::cin>>choice;
+
+    }
+
+    if(choice == 1){
+        return Board{15,15};
+    }else if(choice == 2){
+        return Board{20,20};
+    }else {
+        return Board{30,20};
+    }
+    
+}
+
     
 
 
 
 int main() {
-    Board board{15,12};
-    Snake snake = createSnake(5, {6, 6}, Direction::Right);
+    Board board = chooseBoard();
+    Snake snake = createSnake(3, {board.width/2, board.height/2}, Direction::Right);
     Position food = spawnFood(board, snake);
 
 
@@ -55,6 +85,7 @@ int main() {
     draw(board,snake,food);
  
     bool running {true};
+    bool won {false};
 
 
     while (running) {
@@ -106,6 +137,11 @@ int main() {
 
         if(eats){
             snake.score++;
+                if(snake.body.size() == (board.width - 2)*(board.height - 2)){ //cas d'erreur
+                    won = true;
+                    running = false;
+                    break; 
+                }
             food = spawnFood(board, snake);
             terminal_ctrl::set_cursor_position(food.x + 1, food.y + 1);
             std::cout << ".";
@@ -122,9 +158,13 @@ int main() {
     terminal_ctrl::set_cursor_visibility(true);
     terminal_ctrl::clear_screen();
 
-    std::cout<<"Game over ! Score: "<<snake.score<<std::endl;
-    std::cout<<"Appuyez sur une touche pour quitter"<<std::endl;
-
+    if(won == true){
+        std::cout<<"Bravo, vous avez gagné ! Score :"<<snake.score<<std::endl;
+    }else{
+        std::cout<<"Game over ! Score: "<<snake.score<<std::endl;
+        std::cout<<"Appuyez sur une touche pour quitter"<<std::endl;
+    }
+    
     terminal_ctrl::get_key_blocking();
 }
 
