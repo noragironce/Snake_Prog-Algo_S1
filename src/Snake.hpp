@@ -31,3 +31,5 @@ bool snakeBitesItself(Snake const& snake);
 bool isOnSnake(Snake const& snake, Position const& position);
 
 Position spawnFood(Board const& board, Snake const& snake);
+
+void spawnWalls(Board& board, Snake const& snake, int nbWalls);

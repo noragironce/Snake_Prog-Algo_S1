@@ -1,1 +1,2 @@
-# Snake_Prog-Algo_S1
+# Snake — Projet S1 - IMAC 
+

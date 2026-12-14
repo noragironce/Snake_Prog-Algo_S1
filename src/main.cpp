@@ -39,9 +39,9 @@ void draw(Board const& board, Snake const& snake, Position const& food){
 Board chooseBoard(){
     
     std::cout<<"Choisissez la taille du plateau :"<<std::endl;
-    std::cout<<"1 : petit (15x15)"<< std::endl;
-    std::cout<<"2 : moyen (20x20)"<< std::endl;
-    std::cout<<"3 : grand (30x20)"<< std::endl;
+    std::cout<<"1 : Petit (15x15)"<< std::endl;
+    std::cout<<"2 : Moyen (20x20)"<< std::endl;
+    std::cout<<"3 : Grand (30x20)"<< std::endl;
 
     int choice {};
     
@@ -68,7 +68,7 @@ Board chooseBoard(){
 
 Controls chooseControls(){
     std::cout<<"Choisissez les touches :"<<std::endl;
-    std::cout<<"1 : flèches"<< std::endl;
+    std::cout<<"1 : Flèches"<< std::endl;
     std::cout<<"2 : ZQSD (azerty)"<< std::endl;
     std::cout<<"3 : WASD (qwerty)"<< std::endl;
 
@@ -85,12 +85,44 @@ Controls chooseControls(){
 
     }
     
-    if (choice == 1) {
+    if(choice == 1){
         return Controls::Arrows;
-    } else if (choice == 2) {
+    }else if (choice == 2){
         return Controls::ZQSD;
-    } else {
+    }else{
         return Controls::WASD;
+    }
+
+}
+
+int chooseLevel(){ // renvoie directement le nombre de mur
+    std::cout<<"Choisissez le niveau de difficulté :"<<std::endl;
+    std::cout<<"1 : Facile(0 mur)"<< std::endl;
+    std::cout<<"2 : Moyen (4 murs)"<< std::endl;
+    std::cout<<"3 : Difficile (8 murs)"<< std::endl;
+    std::cout<<"4 : Expert (16 murs)"<< std::endl;
+
+    int choice {};
+    
+    std::cin>>choice;
+
+    while(std::cin.fail() || 4 < choice || choice < 1) {
+        
+        std::cin.clear();
+        std::cin.ignore(255,'\n');
+        std::cout<<"Choix invalide. Entrez 1, 2, 3 ou 4 :"<<std::endl;
+        std::cin>>choice;
+
+    }
+    
+    if(choice == 1){
+        return 0;
+    }else if(choice == 2){
+        return 4;
+    }else if(choice == 3){
+        return 8;
+    }else{
+        return 16;
     }
 
 }
@@ -101,8 +133,13 @@ Controls chooseControls(){
 int main() {
     Board board = chooseBoard();
     Snake snake = createSnake(3, {board.width/2, board.height/2}, Direction::Right);
+    
+    int nbWalls = chooseLevel();
+    spawnWalls(board,snake,nbWalls); //avant la nourriture 
+    
     Position food = spawnFood(board, snake);
     Controls controls = chooseControls();
+    
 
 
     // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement

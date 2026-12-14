@@ -101,10 +101,28 @@ Position spawnFood(Board const& board, Snake const& snake){
    
     Position food {random_int(1, board.width - 1), random_int(1, board.height - 1)};
 
-    while (isOnSnake(snake, food)) {
+    while (isOnSnake(snake, food) || isWall(board, food)) {
         food = {random_int(1, board.width - 1), random_int(1, board.height - 1)};
     }
     return food;
 
 }
+
+
+
+void spawnWalls(Board& board, Snake const& snake, int nbWalls){
+    
+    for(int wallIndex = 0; wallIndex < nbWalls; wallIndex++){
+        
+        Position wall {random_int(1, board.width - 1), random_int(1, board.height - 1)};
+        
+        while (isOnSnake(snake, wall) || wall.y == snake.body[0].y || !isAvailable(board,wall)){ // wall.y == snake.body[0].y, met aucun mur sur la ligne de depart du serpent pour reduire la difficulte 
+            wall = {random_int(1, board.width - 1), random_int(1, board.height - 1)};
+        }
+        
+        board.walls.push_back(wall);
+    }
+}
+
+
 
