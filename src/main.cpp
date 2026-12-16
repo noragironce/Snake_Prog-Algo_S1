@@ -247,7 +247,7 @@ int main() {
 
         if(eats){
             snake.score++;
-                if(snake.body.size() == (board.width - 2)*(board.height - 2)){ //cas d'erreur
+                if(snake.body.size() == (board.width - 2)*(board.height - 2) - board.walls.size()){ //cas d'erreur - murs internes 
                     won = true;
                     running = false;
                     break; 
